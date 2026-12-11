@@ -1,0 +1,99 @@
+$path = "relay"
+relayColor = $path == "relay" ? "warning" : "faint"
+p2pColor = $path == "direct" ? "info" : "faint"
+
+title = Title("公司 Mac 经家里 Mac 访问受限节点", "xl")
+intro = Text("公司 Mac 的 FlClash 把选定流量经 Tailscale 送到家里 Mac 的 7890 端口，再由家庭宽带和香港节点出网。", "sm", "muted")
+switch = SegmentedControl($path, ["当前：tx 中继", "假设：P2P 直连"], true)
+pathBadge = Badge($path == "relay" ? "实际路径：peer-relay" : "P2P 直连：尚未建立", $path == "relay" ? "warning" : "neutral")
+status = Text($path == "relay" ? "公司到家里目前没有 P2P 直连，流量经 tx 上的 Tailscale 私有中继转发。" : "P2P 直连尚未建立。虚线仅示意建立直连后可能的路径，当前仍走 tx 中继。", "sm", $path == "relay" ? "muted" : "warning")
+
+diagram = Svg([
+  Rect(6, 128, 92, 76, "surface", "info", 1.5, null, 10),
+  SvgText("公司应用", 52, 158, 14, "ink", "middle", "semibold"),
+  SvgText("浏览器 / CLI", 52, 180, 11, "muted", "middle"),
+  Rect(126, 116, 124, 100, "surface", "chart1", 2, null, 12),
+  SvgText("公司 Mac", 188, 146, 14, "ink", "middle", "semibold"),
+  SvgText("FlClash", 188, 168, 11, "muted", "middle"),
+  SvgText("100.106.150.73", 188, 189, 10.5, "faint", "middle"),
+  Rect(278, 110, 148, 112, "surface", "chart2", 1.5, null, 14),
+  SvgText("Tailscale 隧道", 352, 142, 13, "ink", "middle", "semibold"),
+  SvgText("端到端加密", 352, 165, 10.5, "muted", "middle"),
+  SvgText("RTT 61–63 ms", 352, 186, 10.5, "muted", "middle"),
+  Rect(454, 116, 128, 100, "surface", "chart4", 2, null, 12),
+  SvgText("家里 Mac", 518, 146, 14, "ink", "middle", "semibold"),
+  SvgText("FlClash :7890", 518, 168, 11, "muted", "middle"),
+  SvgText("100.74.167.34", 518, 189, 10.5, "faint", "middle"),
+  Rect(610, 130, 86, 72, "surface", "muted", 1.5, null, 10),
+  SvgText("家庭宽带", 653, 160, 13, "ink", "middle", "semibold"),
+  SvgText("家用出口", 653, 182, 10.5, "muted", "middle"),
+  Rect(724, 130, 70, 72, "surface", "success", 1.5, null, 10),
+  SvgText("目标网站", 759, 160, 13, "ink", "middle", "semibold"),
+  SvgText("或服务", 759, 182, 10.5, "muted", "middle"),
+  Line(98, 166, 114, 166, "ink", 2),
+  Polygon("114,161 122,166 114,171", "ink"),
+  Line(250, 166, 266, 166, "ink", 2),
+  Polygon("266,161 274,166 266,171", "ink"),
+  Line(426, 166, 442, 166, "ink", 2),
+  Polygon("442,161 450,166 442,171", "ink"),
+  Line(582, 166, 598, 166, "ink", 2),
+  Polygon("598,161 606,166 598,171", "ink"),
+  Line(696, 166, 712, 166, "ink", 2),
+  Polygon("712,161 720,166 712,171", "ink"),
+  Rect(300, 10, 150, 50, "#FDF6E7", "warning", 1.5, null, 10),
+  SvgText("tx 中继", 375, 32, 13, "ink", "middle", "semibold"),
+  SvgText("peer-relay :40000", 375, 50, 10, "muted", "middle"),
+  Path("M 188 116 L 188 35 L 292 35", null, relayColor, 1.5),
+  Polygon("292,31 300,35 292,39", relayColor),
+  Path("M 450 35 L 518 35 L 518 112", null, relayColor, 1.5),
+  Polygon("514,106 518,114 522,106", relayColor),
+  Line(188, 216, 188, 232, p2pColor, 1.5),
+  Line(188, 232, 518, 232, p2pColor, 1.5),
+  Line(518, 232, 518, 220, p2pColor, 1.5),
+  Polygon("184,224 188,216 192,224", p2pColor),
+  Polygon("514,224 518,216 522,224", p2pColor),
+  SvgText("P2P 直连 · 未建立", 353, 251, 11, p2pColor, "middle"),
+  Line(126, 264, 126, 274, "info", 1.5),
+  Line(126, 274, 582, 274, "info", 1.5),
+  Line(582, 264, 582, 274, "info", 1.5),
+  SvgText("Tailscale 端到端加密：中继只转发、不读取内容", 354, 293, 11, "muted", "middle"),
+  Path("M 126 196 L 96 196 L 96 316", null, "muted", 1.5),
+  Polygon("92,310 96,318 100,310", "muted"),
+  Rect(8, 322, 176, 58, "surface", "muted", 1.2, null, 10),
+  SvgText("公司内网 / 未绕行流量", 96, 345, 11, "ink", "middle", "semibold"),
+  SvgText("按公司本地网络处理", 96, 364, 10, "muted", "middle")
+], "0 0 800 392", "公司 Mac 经家里 Mac 访问受限节点的链路示意图")
+
+stat1 = Card([Caption("Tailscale RTT"), Text("61–63 ms", "lg", null, "semibold"), Text("偶发一次约 147 ms", "xs", "muted")], "soft")
+stat2 = Card([Caption("境外出口"), Text("香港 HK", "lg", null, "semibold"), Text("loc=HK · colo=HKG", "xs", "muted")], "soft")
+stat3 = Card([Caption("下载测试"), Text("1.9–2.3 Mbps", "lg", null, "semibold"), Text("约 233–283 KB/s", "xs", "muted")], "soft")
+stats = Grid([stat1, stat2, stat3], 3, 180, 3)
+
+testTable = Table(["检查项", "结果"], [
+  ["Cloudflare 出口", "loc=HK · colo=HKG"],
+  ["cp.cloudflare.com/generate_204", "0.44–0.61 s"],
+  ["Google generate_204", "0.92–1.09 s"],
+  ["GitHub robots.txt", "1.09–1.24 s"],
+  ["Cloudflare 下载", "1.9–2.3 Mbps（约 233–283 KB/s）"]
+])
+testCard = Card([Title("当前测试结果", "md"), testTable], "outline")
+
+cryptoCard = Card([
+  Title("加密边界", "md"),
+  Text("中继只转发加密后的 Tailscale 数据包，读不到 FlClash 请求、HTTP 内容或代理认证信息。中继服务器及其云平台仍能看到连接双方、时间、传输方向、数据量和连接时长等元数据。", "sm"),
+  Text("目标网站看到的是家里出口或香港节点的地址。", "sm", "muted")
+], "outline")
+
+opsCard = Card([
+  Title("运维要点", "md"),
+  List([
+    ListItem("家里 Mac 保持开机联网", "FlClash 的 7890 代理端口可用"),
+    ListItem("公司侧保留代理配置", "指向 100.74.167.34:7890"),
+    ListItem("P2P 建立后速度提升", "流量不再经过 tx 中继转发"),
+    ListItem("任一环节离线即失效", "家里睡眠、FlClash 退出或 Tailscale 掉线")
+  ], "bullet")
+], "outline")
+
+footer = Text("当前速度主要受 tx 中继的带宽与链路质量影响。", "xs", "muted")
+
+root = Col([title, intro, switch, Col([pathBadge, status], 2, "start"), diagram, stats, testCard, cryptoCard, opsCard, footer], 4, "stretch")
