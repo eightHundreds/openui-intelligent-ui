@@ -7,6 +7,20 @@ description: 用单文件 JS 渲染 OpenUI Lang 交互界面。用于滑块/表�
 
 `openui-renderer.js` 是单文件渲染器，自带样式、字体和完整 prompt。把它和本文件放在同一目录。
 
+## CDN
+
+不下载也可以直接用 CDN 上的同一份渲染器：
+
+```html
+<!-- 始终最新 -->
+<script src="https://cdn.jsdelivr.net/gh/eightHundreds/openui-intelligent-ui@latest/skills/openui-intelligent-ui/openui-renderer.js"></script>
+
+<!-- 固定版本 -->
+<script src="https://cdn.jsdelivr.net/gh/eightHundreds/openui-intelligent-ui@v0.1.1/skills/openui-intelligent-ui/openui-renderer.js"></script>
+```
+
+加载后同样可以用 `OpenUI.render(...)`、`OpenUI.prompt()` 和 `text/openui` script 标签。
+
 ## 流程
 
 1. **取 prompt**：拿到组件签名、`@functions` 和语法规则。
